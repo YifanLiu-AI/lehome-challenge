@@ -1,184 +1,58 @@
-<p align="center">
-  <h1 align="center">
-    LeHome Challenge 2026
-  </h1>
-  <h2 align="center">
-    Challenge on Garment Manipulation Skill Learning in Household Scenarios
-  </h2>
+# LeHome Challenge · Garment manipulation
 
-  <h3 align="center">
-    <a href="https://lehome-challenge.com/">Competition Website</a>
-  </h3>
-</p>
+[![RoboTrace](https://github.com/YifanLiu-AI/lehome-challenge/actions/workflows/robotrace.yml/badge.svg)](https://github.com/YifanLiu-AI/lehome-challenge/actions/workflows/robotrace.yml) [![Python 3.11](https://img.shields.io/badge/Python-3.11-306998)](pyproject.toml) [![LeRobot 0.4.3](https://img.shields.io/badge/LeRobot-0.4.3-087f73)](uv.lock) [![Isaac Sim 5.1.0](https://img.shields.io/badge/Isaac%20Sim-5.1.0-4c7319)](pyproject.toml) [![Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-686868)](LICENSE)
 
-<div align="center">
+A research workspace for the [ICRA LeHome Challenge](https://lehome-challenge.com/). Compare ACT, Diffusion Policy and SmolVLA on garment manipulation. Start with the offline configuration checks before reserving a GPU.
 
-[![Python](https://img.shields.io/badge/python-3.11-blue.svg)](https://www.python.org/)
-[![Isaac Lab](https://img.shields.io/badge/Isaac%20Lab-2.3.1-green.svg)](https://isaac-sim.github.io/IsaacLab/main/index.html)
-[![LeRobot](https://img.shields.io/badge/LeRobot-0.4.2-yellow.svg)](https://github.com/huggingface/lerobot)
-[![License](https://img.shields.io/badge/license-Apache%202.0-red.svg)](LICENSE)
-[![ICRA](https://img.shields.io/badge/ICRA-2026-orange.svg)](https://2026.ieee-icra.org/program/competitions/)
+[Offline planning](robotrace/README.md) · [Simulator setup](docs/installation.md) · [Datasets](docs/datasets.md) · [Training](docs/training.md) · [Evaluation](docs/policy_eval.md) · [Upstream](https://github.com/lehome-official/lehome-challenge)
 
-</div>
+## 1. Check the recipes on a laptop
 
-## 📑 Table of Contents
-
-- [📑 Table of Contents](#-table-of-contents)
-- [🚀 Quick Start](#-quick-start)
-  - [1. Installation](#1-installation)
-    - [Use UV](#use-uv)
-    - [Use Docker](#use-docker)
-  - [2. Assets \& Data Preparation](#2-assets--data-preparation)
-    - [Download Simulation Assets](#download-simulation-assets)
-    - [Download Example Dataset](#download-example-dataset)
-    - [Collect Your Own Data](#collect-your-own-data)
-  - [3. Train](#3-train)
-    - [Quick Start](#quick-start)
-  - [4. Eval](#4-eval)
-    - [Common Options](#common-options)
-    - [Garment Test Configuration](#garment-test-configuration)
-- [📮 Submission](#-submission)
-- [🧩 Acknowledgments](#-acknowledgments)
-
-## 🚀 Quick Start
-
-> ⚠️ **IMPORTANT**: 
-> For Ubuntu version and GPU-related settings, please refer to the [IsaacSim 5.1.0 Documentation](https://docs.isaacsim.omniverse.nvidia.com/5.1.0/installation/requirements.html). And the simulation currently only supports CPU devices.
-
-### 1. Installation
-We offer two installation methods: UV and Docker for submission and local evaluation.
-
-#### Use UV
-
-The simulation environment is based on the IssacLab and LeRobot repositories; please refer to [UV installation guide](docs/installation.md).
-
-#### Use Docker
-
-The simulation environment is based on the IssacLab and LeRobot repositories; please refer to [Docker installation guide](docs/docker_installation.md).
-
-### 2. Assets & Data Preparation
-
-#### Download Simulation Assets
-
-Download the required simulation assets (scenes, objects, robots) from HuggingFace:
+From this checkout, use [uv](https://docs.astral.sh/uv/) inside the independent `robotrace` project. It only needs Python and PyYAML. Running `uv sync` in the repository root selects a much larger simulator environment.
 
 ```bash
-# This creates the Assets/ directory with all required simulation resources
-hf download lehome/asset_challenge --repo-type dataset --local-dir Assets
+cd robotrace
+uv sync --locked
+uv run --locked python trace_plan.py check
+uv run --locked python trace_plan.py plan act --episodes 5 --seed 42
+uv run --locked python trace_plan.py compare examples/act.json examples/dp.json
+uv run --locked python -m unittest -v
 ```
 
-#### Download Example Dataset
+The first command after setup validates three recipes. The plan records the Git revision, recipe digest, expected checkpoint, missing prerequisites and evaluation arguments. A fresh checkout should list missing assets. The comparison uses **synthetic counts** (2/5 against 3/5). It demonstrates the arithmetic only. Nothing starts Isaac Sim, uploads data or moves hardware.
 
-We provide demonstrations for four types of garments. Download from HuggingFace:
+## 2. Choose a policy
 
-```bash
-hf download lehome/dataset_challenge_merged --repo-type dataset --local-dir Datasets/example
-```
+All three checked-in configurations use a 12-value state, three RGB views (top, left and right), a 12-value action, and 30,000 training steps. Match the checkpoint to the training dataset metadata.
 
-If you need depth information or individual data for each garment. Download from HuggingFace:
+| Policy | Recipe | Batch | Output |
+|---|---|---:|---|
+| ACT | [train_act.yaml](configs/train_act.yaml) | 16 | `outputs/train/act_top_long` |
+| Diffusion | [train_dp.yaml](configs/train_dp.yaml) | 16 | `outputs/train/dp_top_long` |
+| SmolVLA | [train_smolvla.yaml](configs/train_smolvla.yaml) | 32 | `outputs/train/smolvla_top_long` |
 
-```bash
-hf download lehome/dataset_challenge --repo-type dataset --local-dir Datasets/example
-```
+## 3. Reproduce an evaluation on a simulator host
 
-#### Collect Your Own Data
-For detailed instructions on teleoperation data collection and dataset processing, please refer to our [Dataset Collection and Processing Guide](docs/datasets.md) ( using SO101 Leader is strongly recommended).
+Use a separate Linux x86-64 host with the required NVIDIA driver and a compatible GPU. The root [locked environment](uv.lock) pins Isaac Sim 5.1.0, LeRobot 0.4.3 and PyTorch 2.7.0. Review upstream terms, disk requirements and dataset access before downloading. The CPU flag selects the simulation device. The policy code selects CUDA when available.
 
-### 3. Train
-
-We provide several training examples; the models and training framework are from LeRobot.
-
-#### Quick Start
-
-Train using one of the pre-configured training files:
+1. Return to the repository root. Follow [native installation](docs/installation.md) or the [container notes](docs/docker_installation.md). Record the exact Isaac Lab revision separately.
+2. Obtain the [challenge assets](https://huggingface.co/datasets/lehome/asset_challenge) in `Assets/` and [merged demonstrations](https://huggingface.co/datasets/lehome/dataset_challenge_merged) in `Datasets/example/`. Record dataset revisions and check that `top_long_merged/meta/info.json` exists.
+3. Activate the root environment. To train ACT, run `lerobot-train --config_path=configs/train_act.yaml`. With an existing compatible checkpoint, skip training.
+4. From the repository root, review this command and run it only after the assets, checkpoint and device are ready.
 
 ```bash
-lerobot-train --config_path=configs/train_<policy>.yaml
-```
-
-**Available config files:**
-- `configs/train_act.yaml` - ACT 
-- `configs/train_dp.yaml` - DP
-- `configs/train_smolvla.yaml` - SmolVLA 
-
-**Key configuration options:**
-- **Dataset path**: Update `dataset.root` to point to your dataset
-- **Input/Output features**: Specify which observations and actions to use
-- **Training parameters**: Adjust `batch_size`, `steps`, `save_freq`, etc.
-- **Output directory**: Modify `output_dir` to save models elsewhere
-
-> 📖 **For detailed training instructions, feature selection guide, and configuration options, see our [Training Guide](docs/training.md).**
-
-### 4. Eval
-
-Evaluate your trained policy on the challenge garments. The framework supports LeRobot policies and custom implementations.
-
-**Examples:**
-
-```bash
-# Evaluate using LeRobot policy 
-# Note: --policy_path and --dataset_root are required parameters for LeRobot policies, ready to run once the dataset and model checkpoints are prepared.
 python -m scripts.eval \
-    --policy_type lerobot \
-    --policy_path outputs/train/act_top_long/checkpoints/last/pretrained_model \
-    --garment_type "top_long" \
-    --dataset_root Datasets/example/top_long_merged \
-    --num_episodes 2 \
-    --enable_cameras \
-    --device cpu    
-
-# Evaluate custom policy
-# Note: Participants can define their own model loading logic within the policy class. Provides flexibility for participants to implement specialized loading and inference logic.
-python -m scripts.eval \
-    --policy_type custom \
-    --garment_type "top_long" \
-    --num_episodes 5 \
-    --enable_cameras \
-    --device cpu
+  --policy_type lerobot \
+  --policy_path outputs/train/act_top_long/checkpoints/last/pretrained_model \
+  --dataset_root Datasets/example/top_long_merged \
+  --garment_type top_long --num_episodes 5 --max_steps 600 --seed 42 \
+  --enable_cameras --headless --device cpu
 ```
 
-#### Common Options
+To export a machine-readable summary, add `--run_metadata run.json --result_json act-result.json` to the command. Prepare [five provenance fields](robotrace/README.md) first. The evaluator counts all episodes across the ordered garment list and refuses to overwrite an existing report. Exceptions propagate after cleanup. Omit both flags for console-only evaluation.
 
-| Parameter | Description | Default | Required For |
-|-----------|-------------|---------|--------------|
-| `--policy_type` | Policy type: `lerobot`, `custom` | `lerobot` | All |
-| `--policy_path` | Path to model checkpoint | - | All (passed as `model_path` for custom) |
-| `--dataset_root` | Dataset path (for metadata) | - | **LeRobot only** |
-| `--garment_type` | Type of garments: `top_long`, `top_short`, `pant_long`, `pant_short`, `custom` | `top_long` | All |
-| `--num_episodes` | Episodes per garment | `5` | All |
-| `--max_steps` | Max steps per episode | `600` | All |
-| `--save_video` | Save evaluation videos | | All |
-| `--video_dir` | Directory to save evaluation videos | `outputs/eval_videos` | `--save_video` |
-| `--enable_cameras` | Enable camera rendering | | All |
-| `--device` | Device for inference: only `cpu` |'cpu'| All |
-| `--headless` | Used for evaluation without GUI | disabled | All |
+Choose `top_long`, `top_short`, `pant_long` or `pant_short` for standard evaluations. For a console-only custom run, use `--garment_type custom` with `Assets/objects/Challenge_Garment/Release/Release_test_list.txt`. Each listed garment gets its own episode budget. Before publishing a score, include a checkpoint identifier, release list, seed, step budget, successes, attempted episodes and failures. The CI badge covers offline checks only.
 
-**Parameter Descriptions:**
+## Scope and attribution
 
-* **Required for LeRobot Policy**: `--policy_path` (model path) and `--dataset_root` (dataset path, used for loading metadata).
-* **Custom Policy**: `--policy_path` is passed to the policy constructor as `model_path`. Participants can define their own model loading logic (refer to `scripts/eval_policy/example_participant_policy.py`).
-
-
-#### Garment Test Configuration
-Evaluation is performed on the `Release` set of garments. Under the directory `Assets/objects/Challenge_Garment/Release`, each garment category folder contains a corresponding text file listing the garment names (e.g., `Top_Long/Top_Long.txt`).
-
-*   **Evaluate a Category**: Set `--garment_type` to `top_long`, `top_short`, `pant_long`, or `pant_short` to evaluate all garments within that category.
-*   **Evaluate Specific Garments**: Edit `Assets/objects/Challenge_Garment/Release/Release_test_list.txt` to include only the garments you want to test, then run with `--garment_type custom`.
-
-> 📖 **For detailed policy evaluation guide**, see [eval_guide](docs/policy_eval.md).
-
-
-## 📮 Submission
-
-Once you are satisfied with your model's performance, follow these steps to submit your results to the competition leaderboard:
-
->Submission instructions will be available on the [competition website](https://lehome-challenge.com/).
-
-## 🧩 Acknowledgments
-
-This project stands on the shoulders of giants. We utilize and build upon the following excellent open-source projects:
-
-- **[Isaac Sim](https://docs.isaacsim.omniverse.nvidia.com/5.1.0/index.html)** - For photorealistic physics simulation
-- **[Isaac Lab](https://isaac-sim.github.io/IsaacLab/main/index.html)** - For modular robot learning environments
-- **[LeRobot](https://github.com/huggingface/lerobot)** - For state-of-the-art Imitation Learning algorithms
-- **[Marble](https://marble.worldlabs.ai/)** - For diverse simulation scene generation
+This workspace builds on [LeHome](https://github.com/lehome-official/lehome-challenge), [Isaac Lab](https://github.com/isaac-sim/IsaacLab), [LeRobot](https://github.com/huggingface/lerobot) and [Marble](https://marble.worldlabs.ai/). For hardware collection, review the [teleoperation and calibration guide](docs/datasets.md) separately. Source is distributed under [Apache 2.0](LICENSE). External datasets, simulators and checkpoints have their own terms.

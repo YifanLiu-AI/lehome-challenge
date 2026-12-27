@@ -477,4 +477,11 @@ def setup_eval_parser() -> argparse.ArgumentParser:
         help="URDF path for IK solver (required when --use_ee_pose is set).",
     )
 
+    parser.add_argument(
+        "--result_json", help="New file for a complete RoboTrace evaluation summary."
+    )
+    parser.add_argument(
+        "--run_metadata", help="JSON provenance for --result_json (see robotrace/)."
+    )
+
     return parser
