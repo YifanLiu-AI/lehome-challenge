@@ -1,82 +1,32 @@
-# Manual Installation Guide
+# LeHome environment setup
 
-This guide provides step-by-step instructions for manually installing the LeHome Challenge environment.
+For a CPU-only configuration check use [RoboTrace](../robotrace/README.md). The steps below install the full simulator on Linux x86-64. Use a dedicated host and review [Isaac Sim 5.1.0 requirements](https://docs.isaacsim.omniverse.nvidia.com/5.1.0/installation/requirements.html), the NVIDIA driver, CUDA and storage first. Installation can require many gigabytes.
 
-## Prerequisites
+## Install the locked packages
 
-- Python 3.11
-- [uv](https://github.com/astral-sh/uv) package manager
-- GPU driver and CUDA supporting IsaacSim5.1.0.
-
-## Installation Steps
-
-### 1. Clone the Repository
+Use Git, uv and Python 3.11. Preserve the two commit identifiers in your run notes. If reproducing an older run, select its recorded revisions before installation.
 
 ```bash
-git clone https://github.com/lehome-official/lehome-challenge.git
+git clone https://github.com/YifanLiu-AI/lehome-challenge.git
 cd lehome-challenge
+git rev-parse HEAD
+uv sync --locked --python 3.11
+git clone https://github.com/lehome-official/IsaacLab.git third_party/IsaacLab
+git -C third_party/IsaacLab rev-parse HEAD
 ```
 
-### 2. Install Dependencies with uv
-
-```bash
-uv sync
-```
-
-This will create a virtual environment and install all required dependencies.
-
-### 3. Clone and Configure IsaacLab
-
-```bash
-cd third_party
-git clone https://github.com/lehome-official/IsaacLab.git
-cd ..
-```
-
-### 4. Install IsaacLab
-
-Activate the virtual environment and install IsaacLab:
+The lock covers the root Python dependencies. The Isaac Lab checkout and editable package below are additional inputs. A later exact sync may remove them. Repeat the following steps if the environment is recreated.
 
 ```bash
 source .venv/bin/activate
 ./third_party/IsaacLab/isaaclab.sh -i none
-```
-
-### 5. Install LeHome Package
-
-Finally, install the LeHome package in development mode:
-
-```bash
 uv pip install -e ./source/lehome
+uv pip check
+python -c 'from importlib.metadata import version; print(version("lerobot"), version("torch"))'
 ```
 
----
-###
-If you are using a server, please download the system dependencies.
+Expect LeRobot 0.4.3 and PyTorch 2.7.0 (a CUDA build may append a local version). Resolve dependency conflicts before training. On headless Ubuntu hosts, verify that your system provides the OpenGL, EGL and X11 runtime libraries. Inspect the driver and library errors before changing system-wide packages.
 
-```bash
-    #step 1
-    apt update
-    apt install -y \
-    libglu1-mesa \
-    libgl1 \
-    libegl1 \
-    libxrandr2 \
-    libxinerama1 \
-    libxcursor1 \
-    libxi6 \
-    libxext6 \
-    libx11-6
-    #step 2
-    export __GLX_VENDOR_LIBRARY_NAME=nvidia
-```
+## Next steps
 
-
-## Next Steps
-
-Now that you have installed the environment, you can:
-
-- [Prepare Assets and Data](datasets.md)
-- [Start Training](training.md)
-- [Evaluate Policies](policy_eval.md)
-- [Back to README](../README.md)
+Acquire the challenge assets and merged demonstrations described in the [README](../README.md). [Collect data](datasets.md), [train](training.md) or [evaluate a checkpoint](policy_eval.md). Save the package list with your run record, omitting local paths before sharing.

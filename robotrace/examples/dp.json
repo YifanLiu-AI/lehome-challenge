@@ -1,0 +1,19 @@
+{
+  "policy": "dp",
+  "dataset": "fixture",
+  "dataset_revision": "demo-1",
+  "simulator": "mock",
+  "seed": 42,
+  "episodes": 5,
+  "successes": 3,
+  "garment": "top_long",
+  "synthetic": true,
+  "max_steps": 600,
+  "revision": "example",
+  "checkpoint": "mock-dp",
+  "task": "mock-task",
+  "task_description": "fold the garment",
+  "step_hz": 120,
+  "use_ee_pose": false,
+  "release_sha256": "838c5a8b2996f8b95f0815489264a3d4c80d8ca2fe8307e146769b930be08446"
+}

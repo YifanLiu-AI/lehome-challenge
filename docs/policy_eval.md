@@ -11,9 +11,9 @@ Evaluate trained LeRobot models (ACT, Diffusion Policy, SmolVLA):
 ```bash
 python -m scripts.eval \
     --policy_type lerobot \
-    --policy_path outputs/train/act \
+    --policy_path outputs/train/act_top_long/checkpoints/last/pretrained_model \
     --garment_type "top_long" \
-    --dataset_root Datasets/example/top_long \
+    --dataset_root Datasets/example/top_long_merged \
     --num_episodes 5 \
     --enable_cameras \
     --device cpu

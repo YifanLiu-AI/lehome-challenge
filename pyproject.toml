@@ -1,7 +1,7 @@
 [project]
 name = "lehome"
 version = "0.1.0"
-description = "Add your description here"
+description = "Train and evaluate garment manipulation policies for the LeHome Challenge"
 readme = "README.md"
 requires-python = ">=3.11,<3.12"
 dependencies = [

@@ -236,7 +236,7 @@ def run_evaluation_loop(
     return all_episode_metrics
 
 
-def eval(args: argparse.Namespace, simulation_app: Any) -> None:
+def eval(args: argparse.Namespace, simulation_app: Any) -> list[dict]:
     """
     Main entry point for evaluation logic.
     """
@@ -438,8 +438,9 @@ def eval(args: argparse.Namespace, simulation_app: Any) -> None:
                 f"  {garment_name}: Success Rate = {success_rate:.2%}, Avg Return = {avg_return:.2f}"
             )
     else:
-        logger.info("No metrics collected (all evaluations failed)")
+        raise RuntimeError("No metrics collected (all evaluations failed)")
 
     logger.info("=" * 60)
     logger.info("Evaluation completed successfully")
     logger.info("=" * 60)
+    return all_garment_metrics
