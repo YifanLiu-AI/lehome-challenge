@@ -1,6 +1,8 @@
-# LeHome Challenge
+# LeHome Challenge 2026 · Garment folding experiments
 
-**Can a pair of robot arms learn to fold a shirt?** Train a policy from demonstrations, watch it try the same task in simulation, then compare how often it succeeds on different garments.
+**Can a pair of robot arms learn to fold a shirt?** This repository keeps the training recipes and evaluation setup for the 2026 LeHome competition. Start with two small example runs to see what changed between policies.
+
+The experiments were specific to the competition. The chart below uses synthetic data so that anyone can replay the comparison on a laptop.
 
 [中文上手指南](robotrace/README.md) · [Train a policy](docs/training.md) · [Evaluate a checkpoint](docs/policy_eval.md) · [LeHome competition](https://lehome-challenge.com/)
 
@@ -58,7 +60,7 @@ Look at `missing` for the files to prepare and `argv` for the evaluation command
 
 All three recipes train for 30,000 steps. They share a view from above, one camera on each arm and twelve joint values.
 
-## Ready to train or evaluate?
+## Reproduce the competition setup
 
 On a Linux machine with a compatible NVIDIA GPU, start in the repository root. The simulator uses a separate Python environment.
 
@@ -81,7 +83,7 @@ uv run --locked python trace_plan.py compare act-result.json dp-result.json --fo
 | [robotrace/](robotrace/) | Check settings and compare complete runs without loading the simulator |
 | [docs/](docs/) | Read the [experiment workflow](docs/PRD.md) or [development guide](docs/DEVELOPMENT.md) |
 
-## Explore the project
+## Competition resources
 
 [Collect demonstrations](docs/datasets.md) · [Write a custom policy](docs/policy_eval.md#bring-your-own-policy) · [Run the offline tests](scripts/test.py) · [Competition machine setup scripts](https://github.com/YifanLiu-AI/lehome)
 

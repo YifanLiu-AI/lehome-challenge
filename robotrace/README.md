@@ -1,4 +1,4 @@
-# RoboTrace
+# 复盘 LeHome Challenge 2026 · RoboTrace
 
 **换了一种叠衣服的办法，机器人到底多成功了几次？** RoboTrace 把两份实验记录排在一张表里。衣服清单、数据版本或每次尝试的步数对不上，它就告诉你差在哪里。
 
