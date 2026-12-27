@@ -1,0 +1,41 @@
+{
+  "policy": "act",
+  "dataset": "fixture",
+  "dataset_revision": "demo-1",
+  "simulator": "mock",
+  "seed": 42,
+  "episodes": 10,
+  "successes": 4,
+  "garment": "top_long",
+  "synthetic": true,
+  "max_steps": 600,
+  "revision": "example",
+  "checkpoint": "mock-act",
+  "task": "mock-task",
+  "task_description": "fold the garment",
+  "step_hz": 120,
+  "use_ee_pose": false,
+  "release_sha256": "f0391720c8b2ca165c4da04056bbf34554ae8b97c7a3288687e0ab2d9d507717",
+  "garments": [
+    {
+      "name": "Blue shirt",
+      "outcomes": [
+        true,
+        true,
+        false,
+        false,
+        true
+      ]
+    },
+    {
+      "name": "Striped shirt",
+      "outcomes": [
+        false,
+        false,
+        true,
+        false,
+        false
+      ]
+    }
+  ]
+}

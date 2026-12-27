@@ -1,4 +1,3 @@
-import os
 import argparse
 import gymnasium as gym
 import torch
@@ -9,6 +8,7 @@ from typing import List, Dict, Any, Optional
 from isaaclab.envs import DirectRLEnv
 from isaaclab_tasks.utils import parse_env_cfg
 
+from robotrace.records import read_garments, release_file
 from scripts.eval_policy import PolicyRegistry
 from scripts.eval_policy.base_policy import BasePolicy
 
@@ -318,48 +318,10 @@ def eval(args: argparse.Namespace, simulation_app: Any) -> list[dict]:
         )
         logger.info(f"IK solver loaded.")
 
-    # 4. Load Evaluation List
-    # Only loads from 'Release' directory based on garment_type
-    eval_list = []  # List of (name, stage)
-
-    # Evaluate a specific category based on garment_type
-    if args.garment_type == "custom":
-        # For 'custom' type, we load from the root Release_test_list.txt
-        eval_list_path = os.path.join(
-            args.garment_cfg_base_path, "Release", "Release_test_list.txt"
-        )
-    else:
-        # Map argument to specific sub-category directory
-        type_map = {
-            "top_long": "Top_Long",
-            "top_short": "Top_Short",
-            "pant_long": "Pant_Long",
-            "pant_short": "Pant_Short",
-        }
-        file_prefix = type_map.get(args.garment_type, "Top_Long")
-        # Path: Assets/objects/Challenge_Garment/Release/Top_Long/Top_Long.txt
-        eval_list_path = os.path.join(
-            args.garment_cfg_base_path, "Release", file_prefix, f"{file_prefix}.txt"
-        )
-
-    logger.info(
-        f"Loading evaluation list for category '{args.garment_type}' from: {eval_list_path}"
-    )
-
-    if not os.path.exists(eval_list_path):
-        raise FileNotFoundError(f"Evaluation list not found: {eval_list_path}")
-
-    with open(eval_list_path, "r") as f:
-        names = [line.strip() for line in f.readlines() if line.strip()]
-        for name in names:
-            eval_list.append((name, "Release"))
-
-    logger.info(f"Loaded {len(eval_list)} garments for category: {args.garment_type}")
-
-    if not eval_list:
-        raise ValueError(
-            f"No garments found to evaluate for category '{args.garment_type}'."
-        )
+    # Plan, simulation and recording use the same garment order.
+    path = release_file(args.garment_cfg_base_path, args.garment_type)
+    eval_list = [(name, "Release") for name in read_garments(path)]
+    logger.info(f"Loaded {len(eval_list)} garments from {path}")
 
     # 5. Main Evaluation Loops
     all_garment_metrics = []
